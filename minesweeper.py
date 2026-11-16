@@ -1,6 +1,7 @@
 # IMPORT
 
-
+import random
+import math
 
 #Globális változók
 oldal = 0
@@ -47,6 +48,12 @@ while oldal < 5 or oldal > 15:
     new(9)
     oldal  = befele()
 
-title()
-new(9)
-palya(oldal)
+jatek = True
+
+
+
+while jatek == True:
+    title()
+    new(9)
+    palya(oldal)
+    kocka = input('>>>')
