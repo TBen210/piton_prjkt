@@ -1,6 +1,7 @@
 import random
+import math
 
-def kez_erteke(lapok):
+def kez_erteke(lapok):#a kez ertekenek kiszamolasa
     ertekek = {
         '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
         'J': 10, 'Q': 10, 'K': 10, 'A': 11
@@ -21,8 +22,11 @@ def kez_erteke(lapok):
         
     return osszeg
 
-kassza = 1000000 # a jatekos penze
+
+
+kassza = 100000 # a jatekos penze
 uj_kor = "igen"
+
 
 while uj_kor == "igen":
     pakli = [
@@ -37,30 +41,44 @@ while uj_kor == "igen":
     ai_kez = [pakli.pop(), pakli.pop()]
     
     print("\n--- ÚJ KÖR ---")
+    print("jelenlegi pénze:",kassza)
+    tet=int(input("Kérem a tét értékét."))
     print("Az osztó lapja:", ai_kez[0])
     print("A lapjaid:", ember_kez[0], ember_kez[1])
     print("A lapjaid értéke:", kez_erteke(ember_kez))
 
     valasztas = ""
+    huzas=math.inf
 
-    while valasztas != "Stand":
-        valasztas = input("Hit vagy Stand? ").strip().capitalize()
+    while valasztas != "Stand" and huzas > 0:
+        valasztas = input("Hit vagy Stand vagy Double? ").strip().capitalize()
+    
         if valasztas == "Hit":
             ember_kez += [pakli.pop()]
             osszeg = kez_erteke(ember_kez)
+            huzas -=1
             print(f"Lapjaid: {ember_kez} (Összeg: {osszeg})")
             
             if osszeg > 21:
                 print("Bust! Túllépted a 21-et.")
                 valasztas = "Stand"
-                
+        elif valasztas == "Double":
+            tet *= 2
+            ember_kez += [pakli.pop()]
+            osszeg = kez_erteke(ember_kez)
+            print(f"Dupláztál! Új tét: {tet}")
+            print(f"Lapjaid: {ember_kez} (Összeg: {osszeg})")
+            if osszeg > 21:
+                print("Bust! Túllépted a 21-et.")
+            huzas = 0
+            
         elif valasztas == "Stand":
             print("Megálltál.")
             
         else:
             print("Érvénytelen válasz! Kérlek, hogy a 'Hit' vagy 'Stand' szavak egyikét írd be.")
             
-    while kez_erteke(ai_kez) <= 16:
+    while kez_erteke(ai_kez) <= 16:#ai huzasa
         ai_kez += [pakli.pop()]
         
     ai_pont = kez_erteke(ai_kez)
@@ -68,15 +86,24 @@ while uj_kor == "igen":
 
     print("Az osztó lapjai:", ai_kez, "Értékük:", ai_pont)
 
-    if ember_pont > 21:
+    if ember_pont > 21:#nyertes szamitasa
         print("Vesztettél! Túllépted a 21-et.")
+        kassza-=tet
+        print("jelenlegi pénzed",kassza)
     elif ai_pont > 21:
         print("Nyertél! Az osztó túllépte a 21-et.")
+        print("Nyertél!")
+        kassza+=2*tet
     elif ai_pont > ember_pont:
         print("Vesztettél!")
+        kassza-=tet
+        print("jelenlegi pénzed",kassza)
+        
     elif ai_pont < ember_pont:
         print("Nyertél!")
+        kassza+=2*tet
+        print("jelenlegi pénzed",kassza)
     else:
-        print("Döntetlen!")
-
+        print("Döntetlen!") 
+        print("jelenlegi pénzed",kassza) 
     uj_kor = input("\nSzeretnél új kört játszani? (igen/nem): ").strip().lower()
