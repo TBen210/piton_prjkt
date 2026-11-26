@@ -6,6 +6,7 @@ def kez_erteke(lapok):#a kez ertekenek kiszamolasa
         '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
         'J': 10, 'Q': 10, 'K': 10, 'A': 11
     }
+
     
     osszeg = 0
     aszok = 0
@@ -17,12 +18,18 @@ def kez_erteke(lapok):#a kez ertekenek kiszamolasa
             aszok += 1
             
     while osszeg > 21 and aszok > 0:
-        osszeg -= 10
+        osszeg -= 10    
         aszok -= 1
         
     return osszeg
 
-
+ascii_art = """░               ████████   ░██            ░███      ░██████  ░██     ░██        ░█████    ░███      ░██████  ░██     ░██ 
+░               ██    ░██  ░██           ░██░██    ░██   ░██ ░██    ░██           ░██    ░██░██    ░██   ░██ ░██    ░██  
+░               ██    ░██  ░██          ░██  ░██  ░██        ░██   ░██            ░██   ░██  ░██  ░██        ░██   ░██   
+░               ████████   ░██         ░█████████ ░██        ░███████             ░██  ░█████████ ░██        ░███████    
+░               ██     ░██ ░██         ░██    ░██ ░██        ░██   ░██      ░██   ░██  ░██    ░██ ░██        ░██   ░██   
+                ██     ░██ ░██         ░██    ░██  ░██   ░██ ░██    ░██     ░██   ░██  ░██    ░██  ░██   ░██ ░██    ░██  
+░               █████████  ░██████████ ░██    ░██   ░██████  ░██     ░██     ░██████   ░██    ░██   ░██████  ░██     ░██ """
 
 kassza = 100000 # a jatekos penze
 uj_kor = "igen"
@@ -39,12 +46,23 @@ while uj_kor == "igen":
     
     ember_kez = [pakli.pop(), pakli.pop()]
     ai_kez = [pakli.pop(), pakli.pop()]
-    
+    ujrakezd_penz=False
+
+
+    print(ascii_art)
+                                                                                                        
     print("\n--- ÚJ KÖR ---")
     print("jelenlegi pénze:",kassza)
     tet=int(input("Kérem a tét értékét."))
+    
+    while tet <= 0:
+        tet=int(input("Kérem a tét értékét."))
+        
+    while kassza < 1000:
+        ujrakezd_penz=int(input(""))
+        
     while tet > kassza:
-        print("nincs elég pénzed a tét feltételére!")
+        print("nincs elég pénze a tét feltételére!")
         tet=int(input("Kérem az új tét értékét."))
     print("Az osztó lapja:", ai_kez[0])
     print("A lapjaid:", ember_kez[0], ember_kez[1])
