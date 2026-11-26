@@ -1,0 +1,47 @@
+import os
+import subprocess
+import sys
+
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+def start_game(filename):
+    if not os.path.exists(filename):
+        print(f"\nHiba: A(z) '{filename}' fájl nem található ebben a mappában!")
+        input("Nyomj Entert a folytatáshoz...")
+        return
+    
+    clear_screen()
+    subprocess.run([sys.executable, filename])
+    input("\nA játék véget ért. Nyomj Entert a menübe való visszatéréshez...")
+
+def main():
+    valasztas = ""
+
+    while valasztas != "0":
+        clear_screen()
+        print("====================================")
+        print("           JÁTÉK MENÜ               ")
+        print("====================================")
+        print("1. Blackjack")
+        print("2. Lóverseny")
+        print("3. Aknakereső (Minesweeper)")
+        print("0. Kilépés")
+        print("====================================")
+
+        valasztas = input("Válassz egy játékot (0-3): ").strip()
+
+        if valasztas == "1":
+            start_game("blackjack.py")
+        elif valasztas == "2":
+            start_game("loverseny.py")
+        elif valasztas == "3":
+            start_game("minesweeper.py")
+        elif valasztas == "0":
+            print("Viszlát!")
+        else:
+            print("\nÉrvénytelen választás! Kérlek 0 és 3 között válassz.")
+            input("Nyomj Entert a folytatáshoz...")
+
+if __name__ == "__main__":
+    main()
