@@ -1,59 +1,241 @@
-# IMPORT
-
-import random
-import math
-
-#Globális változók
-oldal = 0
-Betűk = ['A','B','C','D','E','F','G','H','I', 'J']
-A_sor = ['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10']
-B_sor = ['B1','B2','B3','B4','B5','B6','B7','B8','B9','B10']
-C_sor = ['C1','C2','C3','C4','C5','C6','C7','C8','C9','C10']
-D_sor = ['D1','D2','D3','D4','D5','D6','D7','D8','D9','D10']
-E_sor = ['E1','E2','E3','E4','E5','E6','E7','E8','E9','E10']
-F_sor = ['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10']
-G_sor = ['G1','G2','G3','G4','G5','G6','G7','G8','G9','G10']
-H_sor = ['H1','H2','H3','H4','H5','H6','H7','H8','H9','H10']
-I_sor = ['I1','I2','I3','I4','I5','I6','I7','I8','I9','I10']
-J_sor = ['J1','J2','J3','J4','J5','J6','J7','J8','J9','J10']
-
-
-
-def new(sor):
-    for _ in range(sor):
-        print('\n') 
-
 def title():
         print(  '██▀██▀██ ▀██▀ ███▄██ ██▀██ ██▀██ ██ ▄▄ ██ ██▀██ ██▀██ ██▀██ ██▀██ ██▀██\n'     
                 '██ ██ ██  ██  ██ ▀██ ██▄   ██▄▄▄ ██ ██ ██ ██▄   ██▄   ██▄█▀ ██▄   ██▄█▀\n'     
                 '█▓░█▓░█▓  █▓░ █▓░ █▓ █▓░▄▄ ▄▄ █▓ █▓░█▓░█▓ █▓░▄▄ █▓░▄▄ █▓░   █▓░▄▄ █▓░█▓\n'    
-                '▀▀    ▀▀ ▀▀▀▀ ▀▀  ▀▀ ▀▀▀▀▀ ▀▀▀▀▀ ▀▀▀▀▀▀▀▀ ▀▀▀▀▀ ▀▀▀▀▀ ▀▀    ▀▀▀▀▀ ▀▀ ▀▀') #Blunder text
+                '▀▀    ▀▀ ▀▀▀▀ ▀▀  ▀▀ ▀▀▀▀▀ ▀▀▀▀▀ ▀▀▀▀▀▀▀▀ ▀▀▀▀▀ ▀▀▀▀▀ ▀▀    ▀▀▀▀▀ ▀▀ ▀▀'
+                '\n\n\n') #Blunder text
 
-def befele():
-    x = int(input('Kérek a pálya oldalait (5-15): '))
-    return x
-
-def palya(oldal, tömb=Betűk):
-    print('     ', end='')
-    for i in range(1, oldal + 1):
-        print(f'[{i}]', end=' ')
-    new(1)
-    for _ in range(oldal-1):
-        print(tömb[_],' ',oldal * ' [X]', '\n')
+import msvcrt
+import os
+import random
 
 
-#Jatek
-while oldal < 5 or oldal > 15:
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+
+def get_setup_inputs():
+    while True:
+        try:
+            width = int(input('Kérem a pálya szélességét(5-15): '))
+            if 5 <= width <= 15:
+                break
+            print('Kérlek adj meg egy számot 5 és 15 között.')
+        except ValueError:
+            print('Számot adj meg.')
+
+    while True:
+        try:
+            height = int(input('Kérem a pálya magasságát(5-15): '))
+            if 5 <= height <= 15:
+                break
+            print('Kérlek adj meg egy számot 5 és 15 között.')
+        except ValueError:
+            print('Számot adj meg.')
+
+    max_mines = (width * height) - 1
+    while True:
+        try:
+            mines = int(input(f'Add meg a bányák számát (1-{max_mines}): '))
+            if 1 <= mines <= max_mines:
+                break
+            print(f'Adj meg egy számot 1 és {max_mines}.')
+        except ValueError:
+            print('Számot adj meg.')
+
+    return width, height, mines
+
+
+def create_board(width, height, num_mines):
+    # Initialize empty grids
+    mines = [[False for _ in range(width)] for _ in range(height)]
+    counts = [[0 for _ in range(width)] for _ in range(height)]
+
+    # Place mines randomly
+    positions = [(r, c) for r in range(height) for c in range(width)]
+    mine_positions = random.sample(positions, num_mines)
+    for r, c in mine_positions:
+        mines[r][c] = True
+
+    # Calculate adjacent mine numbers
+    for r in range(height):
+        for c in range(width):
+            if mines[r][c]:
+                continue
+            count = 0
+            for dr in (-1, 0, 1):
+                for dc in (-1, 0, 1):
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < height and 0 <= nc < width and mines[nr][nc]:
+                        count += 1
+            counts[r][c] = count
+
+    return mines, counts
+
+
+def flood_fill(r, c, width, height, revealed, flagged, mines, counts):
+    if not (0 <= r < height and 0 <= c < width):
+        return
+    if revealed[r][c] or flagged[r][c] or mines[r][c]:
+        return
+
+    revealed[r][c] = True
+
+    # If the tile has 0 adjacent mines, recursively reveal surrounding tiles
+    if counts[r][c] == 0:
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                if dr != 0 or dc != 0:
+                    flood_fill(
+                        r + dr,
+                        c + dc,
+                        width,
+                        height,
+                        revealed,
+                        flagged,
+                        mines,
+                        counts,
+                    )
+
+
+def render(
+    width,
+    height,
+    cursor_r,
+    cursor_c,
+    revealed,
+    flagged,
+    mines,
+    counts,
+    num_mines,
+    game_over=False,
+    won=False,
+):
+    clear_screen()
+    flags_placed = sum(row.count(True) for row in flagged)
     title()
-    new(9)
-    oldal  = befele()
+    print(f'MINESWEEPER | Mines: {num_mines} | Flags: {flags_placed}')
+    print('Controls: [W/A/S/D] Move | [E] Explore | [F] Flag | [Q] Quit\n')
+    
 
-jatek = True
+    for r in range(height):
+        row_str = []
+        for c in range(width):
+            # Determine the character for the cell
+            if game_over and mines[r][c]:
+                char = '*'
+            elif revealed[r][c]:
+                char = ' ' if counts[r][c] == 0 else str(counts[r][c])
+            elif flagged[r][c]:
+                char = 'F'
+            else:
+                char = '.'
+
+            # Highlight cursor position with brackets
+            if r == cursor_r and c == cursor_c and not game_over:
+                row_str.append(f'[{char}]')
+            else:
+                row_str.append(f' {char} ')
+        print(''.join(row_str))
+
+    print()
+    if game_over:
+        if won:
+            print('CONGRATULATIONS! You cleared all safe tiles!')
+        else:
+            print('BOOM! You hit a mine. Game Over!')
 
 
+def main():
+    clear_screen()
+    width, height, num_mines = get_setup_inputs()
+    mines, counts = create_board(width, height, num_mines)
 
-while jatek == True:
-    title()
-    new(9)
-    palya(oldal)
-    kocka = input('>>>')
+    revealed = [[False for _ in range(width)] for _ in range(height)]
+    flagged = [[False for _ in range(width)] for _ in range(height)]
+
+    cursor_r, cursor_c = 0, 0
+    total_safe_tiles = (width * height) - num_mines
+
+    while True:
+        render(
+            width,
+            height,
+            cursor_r,
+            cursor_c,
+            revealed,
+            flagged,
+            mines,
+            counts,
+            num_mines,
+        )
+
+        # Read single keypress using msvcrt
+        key = msvcrt.getch().decode('utf-8', errors='ignore').lower()
+
+        if key == 'q':
+            print('Game quit.')
+            break
+        elif key == 'w' and cursor_r > 0:
+            cursor_r -= 1
+        elif key == 's' and cursor_r < height - 1:
+            cursor_r += 1
+        elif key == 'a' and cursor_c > 0:
+            cursor_c -= 1
+        elif key == 'd' and cursor_c < width - 1:
+            cursor_c += 1
+        elif key == 'f':
+            if not revealed[cursor_r][cursor_c]:
+                flagged[cursor_r][cursor_c] = not flagged[cursor_r][cursor_c]
+        elif key == 'e':
+            if flagged[cursor_r][cursor_c] or revealed[cursor_r][cursor_c]:
+                continue
+
+            if mines[cursor_r][cursor_c]:
+                render(
+                    width,
+                    height,
+                    cursor_r,
+                    cursor_c,
+                    revealed,
+                    flagged,
+                    mines,
+                    counts,
+                    num_mines,
+                    game_over=True,
+                    won=False,
+                )
+                break
+            else:
+                flood_fill(
+                    cursor_r,
+                    cursor_c,
+                    width,
+                    height,
+                    revealed,
+                    flagged,
+                    mines,
+                    counts,
+                )
+
+                # Check win condition
+                revealed_count = sum(row.count(True) for row in revealed)
+                if revealed_count == total_safe_tiles:
+                    render(
+                        width,
+                        height,
+                        cursor_r,
+                        cursor_c,
+                        revealed,
+                        flagged,
+                        mines,
+                        counts,
+                        num_mines,
+                        game_over=True,
+                        won=True,
+                    )
+                    break
+
+
+if __name__ == '__main__':
+    main()
