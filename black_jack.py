@@ -43,6 +43,9 @@ while uj_kor == "igen":
     print("\n--- ÚJ KÖR ---")
     print("jelenlegi pénze:",kassza)
     tet=int(input("Kérem a tét értékét."))
+    while tet > kassza:
+        print("nincs elég pénzed a tét feltételére!")
+        tet=int(input("Kérem az új tét értékét."))
     print("Az osztó lapja:", ai_kez[0])
     print("A lapjaid:", ember_kez[0], ember_kez[1])
     print("A lapjaid értéke:", kez_erteke(ember_kez))
