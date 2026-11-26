@@ -1,6 +1,8 @@
+
 import msvcrt
 import os
 import random
+
 
 def title():
         print(  '██▀██▀██ ▀██▀ ███▄██ ██▀██ ██▀██ ██ ▄▄ ██ ██▀██ ██▀██ ██▀██ ██▀██ ██▀██\n'     
