@@ -53,17 +53,22 @@ while uj_kor == "igen":
                                                                                                         
     print("\n--- ÚJ KÖR ---")
     print("jelenlegi pénze:",kassza)
+    
+    while kassza < 1000:#lehessen folytatni hogyha nincs pénz
+        ujrakezd_penz=int(input("Újra akarja kezdeni?(Új pénzzel kezdés)"))
+        
     tet=int(input("Kérem a tét értékét."))
     
-    while tet <= 0:
+    while tet <= 0:#ne lehessen negatív számokat rakni
         tet=int(input("Kérem a tét értékét."))
+  
         
-    while kassza < 1000:
-        ujrakezd_penz=int(input(""))
+
         
-    while tet > kassza:
+    while tet > kassza:#ne lehessen téteket tenni amelyekre nincs pénz
         print("nincs elég pénze a tét feltételére!")
         tet=int(input("Kérem az új tét értékét."))
+
     print("Az osztó lapja:", ai_kez[0])
     print("A lapjaid:", ember_kez[0], ember_kez[1])
     print("A lapjaid értéke:", kez_erteke(ember_kez))
@@ -90,7 +95,7 @@ while uj_kor == "igen":
             print(f"Dupláztál! Új tét: {tet}")
             print(f"Lapjaid: {ember_kez} (Összeg: {osszeg})")
             if osszeg > 21:
-                print("Bust! Túllépted a 21-et.")
+                valasztas="Stand"
             huzas = 0
             
         elif valasztas == "Stand":
@@ -114,6 +119,7 @@ while uj_kor == "igen":
     elif ai_pont > 21:
         print("Nyertél! Az osztó túllépte a 21-et.")
         print("Nyertél!")
+        kassza-=tet
         kassza+=2*tet
     elif ai_pont > ember_pont:
         print("Vesztettél!")
@@ -124,6 +130,7 @@ while uj_kor == "igen":
         print("Nyertél!")
         kassza+=2*tet
         print("jelenlegi pénzed",kassza)
+        kassza-=tet
     else:
         print("Döntetlen!") 
         print("jelenlegi pénzed",kassza) 
