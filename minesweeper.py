@@ -16,31 +16,30 @@ def clear_screen():
 
 
 def get_setup_inputs():
-    while True:
+    alma = 0
+    while alma == 0:
         try:
             width = int(input('Kérem a pálya szélességét(5-15): '))
             if 5 <= width <= 15:
-                break
-            print('Kérlek adj meg egy számot 5 és 15 között.')
+                print('Kérlek adj meg egy számot 5 és 15 között.')
+                alma += 1         
         except ValueError:
-            print('Számot adj meg.')
+                print('Számot adj meg.')
 
-    while True:
+    while alma == 1:
         try:
             height = int(input('Kérem a pálya magasságát(5-15): '))
-            if 5 <= height <= 15:
-                break
-            print('Kérlek adj meg egy számot 5 és 15 között.')
+            if 5 > height > 15:
+                print('Kérlek adj meg egy számot 5 és 15 között.')
         except ValueError:
             print('Számot adj meg.')
 
     max_mines = (width * height) - 1
-    while True:
+    while alma == 2:
         try:
             mines = int(input(f'Add meg a bányák számát (1-{max_mines}): '))
             if 1 <= mines <= max_mines:
-                break
-            print(f'Adj meg egy számot 1 és {max_mines}.')
+                print(f'Adj meg egy számot 1 és {max_mines}.')
         except ValueError:
             print('Számot adj meg.')
 
@@ -124,7 +123,7 @@ def render(
         for c in range(width):
             # Determine the character for the cell
             if game_over and mines[r][c]:
-                char = '*'
+                char = ("\033[31m", "warning", "\033[0m")
             elif revealed[r][c]:
                 char = ' ' if counts[r][c] == 0 else str(counts[r][c])
             elif flagged[r][c]:
@@ -176,7 +175,7 @@ def main():
 
         if key == 'q':
             print('Game quit.')
-            break
+            return
         elif key == 'w' and cursor_r > 0:
             cursor_r -= 1
         elif key == 's' and cursor_r < height - 1:
@@ -206,7 +205,7 @@ def main():
                     game_over=True,
                     won=False,
                 )
-                break
+                return
             else:
                 flood_fill(
                     cursor_r,
@@ -235,7 +234,7 @@ def main():
                         game_over=True,
                         won=True,
                     )
-                    break
+                    return
 
 
 if __name__ == '__main__':
