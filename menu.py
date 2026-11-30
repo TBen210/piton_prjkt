@@ -32,9 +32,9 @@ def main():
         valasztas = input("Válassz egy játékot (0-3): ").strip()
 
         if valasztas == "1":
-            start_game("blackjack.py")
+            start_game("black_jack.py")
         elif valasztas == "2":
-            start_game("loverseny.py")
+            start_game("lo_verseny.py")
         elif valasztas == "3":
             start_game("minesweeper.py")
         elif valasztas == "0":
