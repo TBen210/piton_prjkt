@@ -112,23 +112,30 @@ def render(
     game_over=False,
     won=False,
 ):
+        
+    RED = "\033[91m"
+    GREEN = "\033[92m"
+    YELLOW = "\033[93m"
+    BLUE = "\033[94m"
+    BOLD = "\033[1m"
+    RESET = "\033[0m"
+    
     clear_screen()
     flags_placed = sum(row.count(True) for row in flagged)
     title()
-    print(f'MINESWEEPER | Aknák: {num_mines} | Zászlók: {flags_placed}')
-    print('Billentyűk: [W/A/S/D] Mozog | [E] Felfedez | [F] Zászló | [Q] Kilép\n')
-    
-
+    print(f'MINESWEEPER | {RED}Aknák: {num_mines}{RESET} | {GREEN}Zászlók: {flags_placed}{RESET}')
+    print(f'Billentyűk: {BLUE}[W/A/S/D]{RESET} Mozog | {YELLOW}[E]{RESET} Felfedez | {GREEN}[F]{RESET} Zászló | [Q] Kilép\n')
+ 
     for r in range(height):
         row_str = []
         for c in range(width):
             # Determine the character for the cell
             if game_over and mines[r][c]:
-                char = ("*")
+                char = (f'{RED}*{RESET}')
             elif revealed[r][c]:
                 char = ' ' if counts[r][c] == 0 else str(counts[r][c])
             elif flagged[r][c]:
-                char = 'F'
+                char = (f'{GREEN}F{RESET}')
             else:
                 char = '.'
 
