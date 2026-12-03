@@ -18,12 +18,48 @@ RESET = "\033[0m"
 
 
 def menu_belepes():
-    print(f"\n{YELLOW}Kilépés a menübe...{RESET}")
+    print(f"\n\n{YELLOW}Kilépés a menübe...{RESET}")
     if os.path.exists("menu.py"):
         os.system("python menu.py")
     else:
         print(f"{RED}A 'menu.py' fájl nem található, a program bezáródik.{RESET}")
     sys.exit()
+
+
+def q_input(prompt=""):
+    """Custom input that immediately exits to menu.py if 'q' or 'Q' is pressed."""
+    print(prompt, end="", flush=True)
+    chars = []
+    while True:
+        ch = msvcrt.getwch()
+
+        # If 'q' or 'Q' is pressed at ANY time, exit to menu immediately
+        if ch.lower() == "q":
+            menu_belepes()
+
+        # Enter key (finishes input)
+        elif ch in ("\r", "\n"):
+            print()
+            return "".join(chars)
+
+        # Backspace key (deletes last typed character)
+        elif ch == "\x08":
+            if chars:
+                chars.pop()
+                print("\b \b", end="", flush=True)
+
+        # Ctrl+C (allows normal keyboard interrupt)
+        elif ch == "\x03":
+            raise KeyboardInterrupt
+
+        # Ignore special keys (like arrow keys)
+        elif ch in ("\x00", "\xe0"):
+            msvcrt.getwch()
+
+        # Normal character
+        else:
+            chars.append(ch)
+            print(ch, end="", flush=True)
 
 
 def kez_erteke(lapok):  # a kez ertekenek kiszamolasa
@@ -60,6 +96,7 @@ kassza = 100000  # a jatekos penze
 uj_kor = "igen"
 
 print(f"{CYAN}{BOLD}{ascii_art}{RESET}")
+print(f"{MAGENTA}(Nyomj meg bármikor egy '{BOLD}q{RESET}{MAGENTA}' betűt a menübe való visszalépéshez!){RESET}")
 
 while uj_kor == "igen":
 
@@ -74,28 +111,30 @@ while uj_kor == "igen":
 
     ember_kez = [pakli.pop(), pakli.pop()]
     ai_kez = [pakli.pop(), pakli.pop()]
-    ujrakezd_penz = False
 
     print(f"{BOLD}{GREEN}\n--- ÚJ KÖR ---{RESET}")
     print(f"{CYAN}{'_' * 14}{RESET}")
     print(f"{GREEN}Jelenlegi pénze:{RESET} {BOLD}{YELLOW}{kassza}{RESET}")
 
     while kassza < 1000:  # lehessen folytatni hogyha nincs pénz
-        ujrakezd_penz = str(input(f"{YELLOW}Újra akarja kezdeni? (Új pénzzel kezdés): {RESET}")).strip().capitalize()
-        if ujrakezd_penz == "igen":
-            kassza == 100000
-        else:
-            print("0 megadásával tudsz tovább jászani tét nélkül")
-        
+        valasz = q_input(f"{YELLOW}Nincs elég pénzed! Újra akarja kezdeni új pénzzel? (igen/nem): {RESET}").strip().lower()
+        if valasz == "igen":
+            kassza += 100000
+            print("Jelenlegi pénze:",kassza)
+        elif valasz == "nem":
+            menu_belepes()
 
-    tet = int(input(f"{CYAN}Kérem a tét értékét: {RESET}"))
-
-    while tet < 0:  # ne lehessen negatív számokat rakni
-        tet = int(input(f"{YELLOW}Kérem a tét értékét (pozitív számot adj meg): {RESET}"))
-
-    while tet > kassza:  # ne lehessen téteket tenni amelyekre nincs pénz
-        print(f"{RED}Nincs elég pénze a tét feltételére!{RESET}")
-        tet = int(input(f"{CYAN}Kérem az új tét értékét: {RESET}"))
+    while True:
+        try:
+            tet = int(q_input(f"{CYAN}Kérem a tét értékét: {RESET}"))
+            if tet <= 0:
+                print(f"{YELLOW}Pozitív számot adj meg!{RESET}")
+            elif tet > kassza:
+                print(f"{RED}Nincs elég pénze a tét feltételére!{RESET}")
+            else:
+                break
+        except ValueError:
+            print(f"{RED}Kérlek számot adj meg!{RESET}")
 
     print(f"{RED}Az osztó lapja:{RESET} {BOLD}{ai_kez[0]}{RESET}")
     print(f"{GREEN}A lapjaid:{RESET} {BOLD}{ember_kez[0]} {ember_kez[1]}{RESET}")
@@ -105,7 +144,7 @@ while uj_kor == "igen":
     huzas = math.inf
 
     while valasztas != "Stand" and huzas > 0:
-        valasztas = input(f"{YELLOW}Hit{RESET} vagy {GREEN}Stand{RESET} vagy {BLUE}Double{RESET}? ").strip().capitalize()
+        valasztas = q_input(f"{YELLOW}Hit{RESET} vagy {GREEN}Stand{RESET} vagy {BLUE}Double{RESET}? ").strip().capitalize()
 
         if valasztas == "Hit":
             ember_kez += [pakli.pop()]
@@ -126,7 +165,7 @@ while uj_kor == "igen":
                 osszeg = kez_erteke(ember_kez)
                 print(f"{BLUE}Dupláztál! Új tét: {BOLD}{YELLOW}{tet}{RESET}")
                 print(f"{GREEN}Lapjaid:{RESET} {ember_kez} {YELLOW}(Összeg: {osszeg}){RESET}")
-                huzas = 0  # Csak akkor állítsuk 0-ra, ha sikeres volt a duplázás!
+                huzas = 0
                 if osszeg > 21:
                     valasztas = "Stand"
             else:
@@ -152,7 +191,6 @@ while uj_kor == "igen":
         print(f"{YELLOW}Jelenlegi pénzed:{RESET} {BOLD}{kassza}{RESET}")
     elif ai_pont > 21:
         print(f"{BOLD}{GREEN}Nyertél! Az osztó túllépte a 21-et.{RESET}")
-        print(f"{BOLD}{GREEN}Nyertél!{RESET}")
         kassza += tet
         print(f"{YELLOW}Jelenlegi pénzed:{RESET} {BOLD}{kassza}{RESET}")
     elif ai_pont > ember_pont:
@@ -167,5 +205,4 @@ while uj_kor == "igen":
         print(f"{BOLD}{MAGENTA}Döntetlen!{RESET}")
         print(f"{YELLOW}Jelenlegi pénzed:{RESET} {BOLD}{kassza}{RESET}")
 
-    uj_kor = input(f"\n{CYAN}Szeretnél új kört játszani? ({GREEN}igen{CYAN}/{RED}nem{CYAN}): {RESET}").strip().lower()
-
+    uj_kor = q_input(f"\n{CYAN}Szeretnél új kört játszani? ({GREEN}igen{CYAN}/{RED}nem{CYAN}): {RESET}").strip().lower()
