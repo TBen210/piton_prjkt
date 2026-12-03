@@ -3,6 +3,7 @@ import msvcrt
 import os
 import random
 
+counter = 0
 
 def title():
         print(  '██▀██▀██ ▀██▀ ███▄██ ██▀██ ██▀██ ██ ▄▄ ██ ██▀██ ██▀██ ██▀██ ██▀██ ██▀██\n'     
@@ -15,32 +16,31 @@ def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
-def get_setup_inputs():
-    while True:
+def get_setup_inputs(alma):
+    alma = 0
+    while alma == 0:
         try:
             width = int(input('Kérem a pálya szélességét(5-15): '))
             if 5 <= width <= 15:
-                break
-            print('Kérlek adj meg egy számot 5 és 15 között.')
+                alma += 1       
         except ValueError:
-            print('Számot adj meg.')
+                print('Számot adj meg.')
 
-    while True:
+    while alma == 1:
         try:
             height = int(input('Kérem a pálya magasságát(5-15): '))
             if 5 <= height <= 15:
-                break
-            print('Kérlek adj meg egy számot 5 és 15 között.')
+                alma += 1
         except ValueError:
             print('Számot adj meg.')
 
     max_mines = (width * height) - 1
-    while True:
+    while alma == 2:
         try:
             mines = int(input(f'Add meg a bányák számát (1-{max_mines}): '))
             if 1 <= mines <= max_mines:
-                break
-            print(f'Adj meg egy számot 1 és {max_mines}.')
+                print(f'Adj meg egy számot 1 és {max_mines}.')
+                alma += 1
         except ValueError:
             print('Számot adj meg.')
 
@@ -61,8 +61,8 @@ def create_board(width, height, num_mines):
     # Calculate adjacent mine numbers
     for r in range(height):
         for c in range(width):
-            if mines[r][c]:
-                continue
+#            if mines[r][c]:
+#                return True
             count = 0
             for dr in (-1, 0, 1):
                 for dc in (-1, 0, 1):
@@ -115,8 +115,8 @@ def render(
     clear_screen()
     flags_placed = sum(row.count(True) for row in flagged)
     title()
-    print(f'MINESWEEPER | Mines: {num_mines} | Flags: {flags_placed}')
-    print('Controls: [W/A/S/D] Move | [E] Explore | [F] Flag | [Q] Quit\n')
+    print(f'MINESWEEPER | Aknák: {num_mines} | Zászlók: {flags_placed}')
+    print('Billentyűk: [W/A/S/D] Mozog | [E] Felfedez | [F] Zászló | [Q] Kilép\n')
     
 
     for r in range(height):
@@ -124,7 +124,7 @@ def render(
         for c in range(width):
             # Determine the character for the cell
             if game_over and mines[r][c]:
-                char = '*'
+                char = ("*")
             elif revealed[r][c]:
                 char = ' ' if counts[r][c] == 0 else str(counts[r][c])
             elif flagged[r][c]:
@@ -142,14 +142,14 @@ def render(
     print()
     if game_over:
         if won:
-            print('CONGRATULATIONS! You cleared all safe tiles!')
+            print('Nyertél! Minden aknát megtaláltál!')
         else:
-            print('BOOM! You hit a mine. Game Over!')
+            print('BOOM! Felrobbantottál egy aknát, játék vége!')
 
 
-def main():
+def main(alma):
     clear_screen()
-    width, height, num_mines = get_setup_inputs()
+    width, height, num_mines = get_setup_inputs(alma)
     mines, counts = create_board(width, height, num_mines)
 
     revealed = [[False for _ in range(width)] for _ in range(height)]
@@ -175,8 +175,8 @@ def main():
         key = msvcrt.getch().decode('utf-8', errors='ignore').lower()
 
         if key == 'q':
-            print('Game quit.')
-            break
+            print('Kilépés...')
+            return
         elif key == 'w' and cursor_r > 0:
             cursor_r -= 1
         elif key == 's' and cursor_r < height - 1:
@@ -190,7 +190,7 @@ def main():
                 flagged[cursor_r][cursor_c] = not flagged[cursor_r][cursor_c]
         elif key == 'e':
             if flagged[cursor_r][cursor_c] or revealed[cursor_r][cursor_c]:
-                continue
+                return True
 
             if mines[cursor_r][cursor_c]:
                 render(
@@ -206,7 +206,7 @@ def main():
                     game_over=True,
                     won=False,
                 )
-                break
+                return
             else:
                 flood_fill(
                     cursor_r,
@@ -235,8 +235,8 @@ def main():
                         game_over=True,
                         won=True,
                     )
-                    break
+                    return
 
 
 if __name__ == '__main__':
-    main()
+    main(counter)
