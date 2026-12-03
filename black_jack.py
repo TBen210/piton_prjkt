@@ -1,5 +1,17 @@
 import random
 import math
+import msvcrt
+import os
+import sys
+
+def menu_belepes():
+    print("\nKilépés a menübe...")
+    if os.path.exists("menu.py"):
+        os.system("python menu.py")
+    else:
+        print("A 'menu.py' fájl nem található, a program bezáródik.")
+    sys.exit()
+
 
 def kez_erteke(lapok):#a kez ertekenek kiszamolasa
     ertekek = {
@@ -36,12 +48,13 @@ uj_kor = "igen"
 
 
 while uj_kor == "igen":
+    
     pakli = [
         '2♠', '3♠', '4♠', '5♠', '6♠', '7♠', '8♠', '9♠', '10♠', 'J♠', 'Q♠', 'K♠', 'A♠',
         '2♥', '3♥', '4♥', '5♥', '6♥', '7♥', '8♥', '9♥', '10♥', 'J♥', 'Q♥', 'K♥', 'A♥',
         '2♦', '3♦', '4♦', '5♦', '6♦', '7♦', '8♦', '9♦', '10♦', 'J♦', 'Q♦', 'K♦', 'A♦',
-        '2♣', '3♣', '4♣', '5♣', '6♣', '7♣', '8♣', '9♣', '10♣', 'J♣', 'Q♣', 'K♣', 'A♣'
-    ]
+        '2♣', '3♣', '4♣', '5♣', '6♣', '7♣', '8♣', '9♣', '10♣', 'J♣', 'Q♣', 'K♣', 'A♣']
+    
     random.shuffle(pakli)
     
     ember_kez = [pakli.pop(), pakli.pop()]
@@ -56,6 +69,8 @@ while uj_kor == "igen":
     
     while kassza < 1000:#lehessen folytatni hogyha nincs pénz
         ujrakezd_penz=int(input("Újra akarja kezdeni?(Új pénzzel kezdés)"))
+        if ujrakezd_penz:
+            kassza==100000
         
     tet=int(input("Kérem a tét értékét."))
     
@@ -89,13 +104,17 @@ while uj_kor == "igen":
                 print("Bust! Túllépted a 21-et.")
                 valasztas = "Stand"
         elif valasztas == "Double":
-            tet *= 2
-            ember_kez += [pakli.pop()]
-            osszeg = kez_erteke(ember_kez)
-            print(f"Dupláztál! Új tét: {tet}")
-            print(f"Lapjaid: {ember_kez} (Összeg: {osszeg})")
-            if osszeg > 21:
-                valasztas="Stand"
+            if tet*2<kassza:
+                tet *= 2
+                ember_kez += [pakli.pop()]
+                osszeg = kez_erteke(ember_kez)
+                print(f"Dupláztál! Új tét: {tet}")
+                print(f"Lapjaid: {ember_kez} (Összeg: {osszeg})")
+                huzas = 0
+                if osszeg > 21:
+                    valasztas="Stand"
+            elif tet*2>kassza:
+                print("nincs elég pénze!")
             huzas = 0
             
         elif valasztas == "Stand":
@@ -119,7 +138,6 @@ while uj_kor == "igen":
     elif ai_pont > 21:
         print("Nyertél! Az osztó túllépte a 21-et.")
         print("Nyertél!")
-        kassza-=tet
         kassza+=2*tet
     elif ai_pont > ember_pont:
         print("Vesztettél!")
@@ -130,7 +148,6 @@ while uj_kor == "igen":
         print("Nyertél!")
         kassza+=2*tet
         print("jelenlegi pénzed",kassza)
-        kassza-=tet
     else:
         print("Döntetlen!") 
         print("jelenlegi pénzed",kassza) 
