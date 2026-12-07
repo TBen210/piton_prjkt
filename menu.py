@@ -26,13 +26,14 @@ def main():
         print('▄▄░▓█ █▓░█▓  █▓░ █▓░▄▄ █▓░█▓      █▓░█▓░█▓ █▓░▄▄ █▓░ █▓ █▓░█▓')
         print('▀▀▀▀▀ ▀▀ ▀▀  ▀▀  ▀▀▀▀▀ ▀▀ ▀▀      ▀▀    ▀▀ ▀▀▀▀▀ ▀▀  ▀▀ ▀▀▀▀▀\n')
         print("=============================================================")
-        print("                         1. Blackjack")
-        print("                         2. Lóverseny")
-        print("                 3. Aknakereső (Minesweeper)")
-        print("                        0. Kilépés")
+        print("                         1. Blackjack"                        )
+        print("                         2. Lóverseny"                        )
+        print("                 3. Aknakereső (Minesweeper)"                 )
+        print("                 4.Mastermind(Számkitalálós)                 ")
+        print("                        0. Kilépés"                           )
         print("=============================================================")
 
-        valasztas = input("Válassz egy játékot (0-3): ").strip()
+        valasztas = input("Válassz egy játékot (0-4): ").strip()
 
         if valasztas == "1":
             start_game("black_jack.py")
@@ -40,6 +41,8 @@ def main():
             start_game("lo_verseny.py")
         elif valasztas == "3":
             start_game("minesweeper.py")
+        elif valasztas == "4":
+            start_game("mastermind.py")
         elif valasztas == "0":
             print("Viszlát!")
         else:
