@@ -124,7 +124,9 @@ while uj_kor == "igen":
         elif valasz == "nem":
             menu_belepes()
 
-    while True:
+    tet = 0
+    ervenyes_tet = False
+    while not ervenyes_tet:
         try:
             tet = int(q_input(f"{CYAN}Kérem a tét értékét: {RESET}"))
             if tet <= 0:
@@ -132,7 +134,7 @@ while uj_kor == "igen":
             elif tet > kassza:
                 print(f"{RED}Nincs elég pénze a tét feltételére!{RESET}")
             else:
-                break
+                ervenyes_tet = True
         except ValueError:
             print(f"{RED}Kérlek számot adj meg!{RESET}")
 
